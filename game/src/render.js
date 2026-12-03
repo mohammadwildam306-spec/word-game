@@ -184,7 +184,7 @@ export function createRenderer(canvas) {
     if (word.length >= 3) {
       if (isWord(word)) {
         wordColor = PALETTE.valid;
-        wordNote = 'Valid word! Release to pop it';
+        wordNote = 'Valid word! Release to pop it (or Enter again)';
       } else {
         wordColor = PALETTE.soon;
         wordNote = 'Not a word yet — keep going';
@@ -211,8 +211,10 @@ export function createRenderer(canvas) {
       text('NEXT STORM IN ' + Math.ceil(state.stormNextIn) + 's: ' + state.stormNextName, x + 20, 500, 28, PALETTE.text, 'left', 'bold');
       text('Plan ahead — storms change the rain', x + 20, 534, 20, PALETTE.muted, 'left');
     }
-    text('Drag letters · Enter to add · P pause · M mute', x, 610, 20, PALETTE.muted, 'left');
-    text('Lose when any column reaches the top!', x, 640, 20, PALETTE.invalid, 'left', 'bold');
+    text('Mouse: drag, release to pop a word', x, 592, 19, PALETTE.muted, 'left');
+    text('Keys: arrows move, Enter adds, Enter again pops', x, 620, 19, PALETTE.muted, 'left');
+    text('P pause · M mute', x, 648, 19, PALETTE.muted, 'left');
+    text('Lose when any column reaches the top!', x, 676, 20, PALETTE.invalid, 'left', 'bold');
   }
 
   function drawBanner(state) {
@@ -229,13 +231,17 @@ export function createRenderer(canvas) {
     text('⚡ ' + storm.name + ' — ' + Math.ceil(state.stormTimer) + 's', bannerX + bannerW / 2, 35, 24, '#1a1405', 'center', 'bold');
   }
 
-  function drawPanel(title, lines, prompt) {
-    const width = 760;
+  // A panel. opts: x/width/lineSize/dim override the centred default.
+  // The title panel sits over the HUD (x 540+) so the well stays fully
+  // visible behind it (W4.1); the dim is lighter there for the same reason.
+  function drawPanel(title, lines, prompt, opts = {}) {
+    const width = opts.width ?? 760;
+    const lineSize = opts.lineSize ?? 24;
     const lineH = 36;
     const height = 150 + lines.length * lineH + 70;
-    const x = (FIELD.width - width) / 2;
+    const x = opts.x ?? (FIELD.width - width) / 2;
     const y = (FIELD.height - height) / 2;
-    context.fillStyle = 'rgba(17, 20, 27, 0.72)';
+    context.fillStyle = `rgba(17, 20, 27, ${opts.dim ?? 0.72})`;
     context.fillRect(0, 0, FIELD.width, FIELD.height);
     context.fillStyle = PALETTE.panel;
     roundRect(context, x, y, width, height, 16);
@@ -244,11 +250,11 @@ export function createRenderer(canvas) {
     context.lineWidth = 2;
     context.stroke();
     context.textBaseline = 'alphabetic';
-    text(title, FIELD.width / 2, y + 78, 52, PALETTE.text, 'center', 'bold');
+    text(title, x + width / 2, y + 78, 52, PALETTE.text, 'center', 'bold');
     for (let index = 0; index < lines.length; index += 1) {
-      text(lines[index], FIELD.width / 2, y + 150 + index * lineH, 24, PALETTE.muted, 'center');
+      text(lines[index], x + width / 2, y + 150 + index * lineH, lineSize, PALETTE.muted, 'center');
     }
-    text(prompt, FIELD.width / 2, y + height - 36, 26, PALETTE.tile, 'center', 'bold');
+    text(prompt, x + width / 2, y + height - 36, 26, PALETTE.tile, 'center', 'bold');
   }
 
   /** Paint one frame: the well, then the HUD or a panel for the screen. */
@@ -260,18 +266,30 @@ export function createRenderer(canvas) {
     drawWell(state, ui);
     drawBanner(state);
     if (screen === SCREEN_TITLE) {
+      // Short lines at a smaller size so the panel fits over the HUD
+      // (x 540+, width 720) and the well stays visible (W4.1).
       const lines = [
-        'Letters rain down the well. Drag across touching letters to spell words.',
-        'Valid words pop: 3 letters x1, 4 x1.5, 5 x2, 6+ x3. Chain words in 5s for combos.',
-        'A storm hits every 45s: Wild Rain, Double Points or Vowel Drought.',
-        'Gold letters pay 5x. Lose when any column reaches the top.',
-        '',
-        'Best score: ' + ui.best,
+        'Letters rain down the well.',
+        'Drag across touching letters',
+        'to spell words. Mouse: release',
+        'to pop a valid word.',
+        'Keys: arrows move, Enter adds',
+        'a tile, Enter again pops it.',
+        '3 x1, 4 x1.5, 5 x2, 6+ x3.',
+        'Chain words in 5s for combos.',
+        'Purple ★ is wild — any letter.',
+        'Gold tiles are worth 5x.',
+        'A storm hits every 45s:',
+        'Wild Rain, Double Points,',
+        'Vowel Drought. Lose when a column tops out.',
       ];
-      drawPanel('LETTERFALL', lines, 'Click or press Space to start');
+      drawPanel('LETTERFALL', lines, 'Click or press Space to start', { x: 540, width: 720, lineSize: 22, dim: 0.45 });
       return;
     }
-    drawHud(state, ui);
+    // No HUD under the game-over panel: the panel restates score, words,
+    // longest word and best combo, and the HUD numbers behind it read as
+    // a broken layout (W4.3).
+    if (screen !== SCREEN_OVER) drawHud(state, ui);
     if (screen === SCREEN_PAUSED) {
       drawPanel('Paused', ['The letters will wait for you.'], 'Press P to resume');
     } else if (screen === SCREEN_OVER) {

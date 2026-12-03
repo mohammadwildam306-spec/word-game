@@ -1,3 +1,14 @@
+// ## About this game
+//
+// LETTERFALL is a word game. Letters rain down a 7-column well, and the player drags across
+// touching tiles to spell a word. A valid word pops its tiles, gravity drops fresh letters, and
+// longer words score more; spelling another word within 5 seconds builds a combo. Every 45
+// seconds a storm changes the rain: Wild Rain turns tiles wild, Double Points doubles scores,
+// Vowel Drought starves the well of vowels. A column that reaches the top of the well ends the
+// game — there is no other way to lose, and there is no final level to win; the goal is the
+// highest score before the well fills. The dictionary holds 2,834 common English words of 3 to
+// 8 letters.
+//
 // Boot and the one loop: input is read every frame, the world advances in
 // fixed 1/60 s steps (several in a slow frame, none in a fast one), and the
 // renderer paints what is there. The game moves between four screens:

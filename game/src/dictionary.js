@@ -34,7 +34,7 @@ const RAW_WORDS = {
     'clam clan clap claw clay clean clear clerk click cliff climb cloak clock close ' +
     'cloth cloud club clue coach coast coat code coil coin cold cole colt comb come ' +
     'cone cook cool cope copy core cork corn cost cozy crab crew crib crop crow cube ' +
-    'cure curl cute damn damp dare dark data date dawn daze dead deal dear debt deck ' +
+    'cure curl cute damp dare dark data date dawn daze dead deal dear debt deck ' +
     'deed deep deer deed demo dent deny desk dial dice died diet dill dime dine ding ' +
     'dirt dish dive dock does doll dome done door dose dot dot dose down drag draw ' +
     'dream dress drew drip drop drum dual duck dude duel dune dusk dust duty each ' +
